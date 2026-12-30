@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'miro.belge'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'miro.belge'
+        minSdk 29        // Android 10 ve üstü
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.0'
+    }
+    // Aynı imza kullanıldığı için yeni sürüm, eskisinin üstüne kurulur
+    signingConfigs {
+        miro {
+            storeFile file('miro.p12')
+            storeType 'PKCS12'
+            storePassword 'mirobelge'
+            keyAlias 'miro'
+            keyPassword 'mirobelge'
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.miro; minifyEnabled false }
+        debug { signingConfig signingConfigs.miro }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+/* OCR motoru derleme sırasında bir kez indirilip uygulamanın içine konur.
+   İndirilemezse derleme durmaz; uygulama OCR'ı ilk kullanımda internetten alır. */
+tasks.register('ocrIndir') {
+    doLast {
+        def d = file('src/main/assets/ocr')
+        d.mkdirs()
+        def base = 'https://cdn.jsdelivr.net/npm/'
+        [
+            'tesseract.min.js'                    : base + 'tesseract.js@5.1.1/dist/tesseract.min.js',
+            'worker.min.js'                       : base + 'tesseract.js@5.1.1/dist/worker.min.js',
+            'tesseract-core-simd-lstm.wasm.js'    : base + 'tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js',
+            'tesseract-core-lstm.wasm.js'         : base + 'tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js'
+        ].each { ad, adres ->
+            def f = new File(d, ad)
+            if (f.exists() && f.length() > 1000) return
+            try {
+                def t = new File(d, ad + '.part')
+                new URL(adres).withInputStream { i -> t.withOutputStream { o -> o << i } }
+                t.renameTo(f)
+            } catch (Exception e) { logger.warn("OCR dosyası indirilemedi: ${ad} (${e.message})") }
+        }
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'ocrIndir' }
