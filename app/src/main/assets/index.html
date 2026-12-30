@@ -65,6 +65,7 @@ h2{font-size:21px;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
 .cv i b{position:absolute;left:0;right:0;text-align:center;bottom:9px;font-size:13.5px;line-height:1;color:#fff;letter-spacing:-.02em}
 .cv i b.l1{font-size:22px;bottom:8px}.cv i b.l4{font-size:12px}
 .cv i:last-child{left:46px;top:2px}
+.cv i.sm{transform:scale(.7);transform-origin:0 100%}
 .c-pdf{color:var(--pdf)}.c-doc{color:var(--doc)}.c-ppt{color:var(--ppt)}.c-xls{color:var(--xls)}.c-img{color:var(--img)}.c-ocr{color:var(--ocr)}
 #recent{list-style:none;margin:0;padding:0}
 #recent li{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -160,6 +161,11 @@ body.theme-dark .big,body.theme-dark .seg button[aria-pressed=true]{background:v
 .thumbs img{width:58px;height:58px;object-fit:cover;border-radius:6px;background:var(--bg)}
 .thumbs span{flex:1;min-width:0;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thumbs .ib{width:44px}.thumbs .ib:disabled{opacity:.25}
+#panel .shp{height:26vh;margin:4px 0 10px;background:var(--bg);border-radius:10px;overflow:hidden;flex:none}.shp img{width:100%;height:100%;object-fit:contain;display:block}.shp img:not([src]){visibility:hidden}
+#panel .shr b{color:var(--ink);font-size:18px}
+#panel .seg{flex:none;margin-bottom:12px}#panel .seg button{white-space:nowrap}
+#panel:has(.shp){overflow-y:auto;max-height:94vh}
+.two{display:flex;gap:10px}.two .big{flex:1;width:auto}.two .big+.big{margin:0}.big:disabled{opacity:.4}
 #busy{position:fixed;left:12px;right:12px;bottom:calc(14px + var(--safe));max-width:596px;margin:0 auto;z-index:50;background:var(--navy);color:#fff;border-radius:14px;padding:8px 8px 14px 18px}
 #busy div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 #busy button{height:44px;padding:0 14px;color:var(--sun);font-weight:700}
@@ -191,6 +197,7 @@ body.theme-dark .big,body.theme-dark .seg button[aria-pressed=true]{background:v
   <symbol id="i-aplus" viewBox="0 0 24 24"><path d="M3 18L8 6l5 12M4.7 14h6.6M18 9v6M15 12h6"/></symbol>
   <symbol id="i-aminus" viewBox="0 0 24 24"><path d="M3 18L8 6l5 12M4.7 14h6.6M15 12h6"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9.5 4v5.5H4M14.5 4v5.5H20M9.5 20v-5.5H4M14.5 20v-5.5H20"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>
   <symbol id="i-sheet" viewBox="0 0 40 50"><path d="M3 0h24l13 13v34a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="currentColor" stroke="none"/><path d="M27 0l13 13H30a3 3 0 0 1-3-3z" fill="#fff" fill-opacity=".42" stroke="none"/></symbol>
 </svg>
@@ -223,6 +230,8 @@ body.theme-dark .big,body.theme-dark .seg button[aria-pressed=true]{background:v
       <label class="tile" for="toExcelInput"><span class="cv" data-a="PDF" data-b="Excel"></span><b>PDF to Excel</b></label>
       <label class="tile" for="toPdfInput"><span class="cv" data-a="PPTX" data-b="PDF"></span><b>PPTX to PDF</b></label>
       <label class="tile" for="xlPdfInput"><span class="cv" data-a="Excel" data-b="PDF"></span><b>Excel to PDF</b></label>
+      <label class="tile" for="shPdfInput"><span class="cv" data-a="PDF" data-b="pdf"></span><b>PDF küçült</b></label>
+      <label class="tile" for="shImgInput"><span class="cv" data-a="JPG" data-b="jpg"></span><b>Resim küçült</b></label>
     </div>
   </section>
 
@@ -237,6 +246,8 @@ body.theme-dark .big,body.theme-dark .seg button[aria-pressed=true]{background:v
 <input type="file" id="ocrInput" hidden accept="image/*" multiple>
 <input type="file" id="ocrWordInput" hidden accept="image/*" multiple>
 <input type="file" id="ocrExcelInput" hidden accept="image/*" multiple>
+<input type="file" id="shPdfInput" hidden accept=".pdf,application/pdf">
+<input type="file" id="shImgInput" hidden accept="image/*" multiple>
 <input type="file" id="toWordInput" hidden accept=".pdf,application/pdf">
 <input type="file" id="toExcelInput" hidden accept=".pdf,application/pdf">
 <input type="file" id="toPdfInput" hidden accept=".pptx,.ppsx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
@@ -1849,22 +1860,23 @@ addEventListener('keydown', e => { if (!$('show').hidden) { if (['ArrowRight', '
 
 /* ---------- Alt çubuk ---------- */
 function acts() {
-  const A = { pptx: [['present', 'full', 'Tam ekran'], ['toPdf', 'doc', 'PDF yap']], pdf: [['toWord', 'doc', 'Word yap'], ['toExcel', 'grid', 'Excel yap'], ['ocr', 'scan', 'Yazıyı tanı']], xlsx: [['toPdf', 'doc', 'PDF yap']], csv: [['toPdf', 'doc', 'PDF yap']], docx: [['smaller', 'aminus', 'Küçült'], ['bigger', 'aplus', 'Büyüt']] }[cur.ext].concat([['share', 'share', 'Paylaş']], cur.ready ? [] : [['save', 'save', 'Kaydet']]);
+  const A = { pptx: [['present', 'full', 'Tam ekran'], ['toPdf', 'doc', 'PDF yap']], pdf: [['toWord', 'doc', 'Word'], ['toExcel', 'grid', 'Excel'], ['ocr', 'scan', 'OCR'], ['shrink', 'shrink', 'Küçült']], xlsx: [['toPdf', 'doc', 'PDF yap']], csv: [['toPdf', 'doc', 'PDF yap']], docx: [['smaller', 'aminus', 'Küçült'], ['bigger', 'aplus', 'Büyüt']] }[cur.ext].concat([['share', 'share', 'Paylaş']], cur.ready ? [] : [['save', 'save', 'Kaydet']]);
   $('acts').innerHTML = A.map(a => `<button type="button" data-do="${a[0]}">${icon(a[1])}${a[2]}</button>`).join('');
 }
+function downloadBlob(b, name) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 const toast2 = m => toast(m, 6000);
-async function toApp(how) { // dosyayı parça parça uygulamaya verir; how: 'kaydet' | 'paylas'
-  const d = cur, id = APP.basla(d.name, MIME[d.ext]); if (!id) throw new Error('Dosya hazırlanamadı');
-  for (let i = 0; i < d.blob.size; i += 393216) { const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(d.blob.slice(i, i + 393216)); }); if (!APP.ekle(id, u.slice(u.indexOf(',') + 1))) throw new Error('Yazılamadı'); }
+async function toApp(blob, name, mime, how) { // dosyayı parça parça uygulamaya verir; how: 'kaydet' | 'paylas'
+  const id = APP.basla(name, mime); if (!id) throw new Error('Dosya hazırlanamadı');
+  for (let i = 0; i < blob.size; i += 393216) { const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob.slice(i, i + 393216)); }); if (!APP.ekle(id, u.slice(u.indexOf(',') + 1))) throw new Error('Yazılamadı'); }
   const err = APP.bitir(id, how); if (err) throw new Error(err);
 }
 async function save() {
-  if (APP) { try { await toApp('kaydet'); } catch (e) { return toast2('Kaydedilemedi: ' + e.message); } }
-  else { const u = URL.createObjectURL(cur.blob), a = document.createElement('a'); a.href = u; a.download = cur.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  if (APP) { try { await toApp(cur.blob, cur.name, MIME[cur.ext], 'kaydet'); } catch (e) { return toast2('Kaydedilemedi: ' + e.message); } }
+  else downloadBlob(cur.blob, cur.name);
   $('ready').hidden = true; if (cur.ready) { cur.ready = null; acts(); } toast(`${cur.name} İndirilenler klasörüne ${APP ? 'kaydedildi' : 'gönderildi'}.`);
 }
 async function share() {
-  if (APP) { try { await toApp('paylas'); } catch (e) { toast2('Paylaşılamadı: ' + e.message); } return; }
+  if (APP) { try { await toApp(cur.blob, cur.name, MIME[cur.ext], 'paylas'); } catch (e) { toast2('Paylaşılamadı: ' + e.message); } return; }
   const f = new File([cur.blob], cur.name, { type: MIME[cur.ext] });
   if (!navigator.canShare || !navigator.canShare({ files: [f] })) return toast('Bu tarayıcı doğrudan paylaşamıyor. Kaydet ile indirip oradan paylaşabilirsin.');
   try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') toast('Paylaşım açılamadı. Kaydet ile indirip oradan paylaşabilirsin.'); }
@@ -1883,8 +1895,8 @@ async function takeIncoming() {
 async function receive(files) {
   const img = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name)), docs = files.filter(f => !img.includes(f));
   if (docs.length) { const old = cur; await openBlob(docs[0], docs[0].name); if (cur && cur !== old) cur.outside = true; if (files.length > 1 && cur) toast('Birden çok dosya geldi; ilk belge açıldı.'); return; }
-  const n = await ask(img.length > 1 ? `${img.length} fotoğraf geldi` : 'Fotoğraf geldi', 'Neye dönüştürelim?', ['JPG to PDF', 'OCR to PDF', 'OCR to Word', 'OCR to Excel']);
-  if (n === 0) photosToPdf(img); else if (n === 1) photosOcr(img); else if (n === 2) photosOcr(img, makeWord, 'Word yap'); else if (n === 3) photosOcr(img, makeExcel, 'Excel yap');
+  const n = await ask(img.length > 1 ? `${img.length} fotoğraf geldi` : 'Fotoğraf geldi', 'Ne yapalım?', ['JPG to PDF', 'OCR to PDF', 'OCR to Word', 'OCR to Excel', 'Resim küçült']);
+  if (n === 0) photosToPdf(img); else if (n === 1) photosOcr(img); else if (n === 2) photosOcr(img, makeWord, 'Word yap'); else if (n === 3) photosOcr(img, makeExcel, 'Excel yap'); else if (n === 4) shrinkPhotos(img);
 }
 
 /* ---------- PDF üretimi ---------- */
@@ -2096,17 +2108,103 @@ function slidesToPdf() {
 }
 
 /* ---------- Bağlantılar ---------- */
-const DO = { back: popLayer, settings, find() { $('titleRow').hidden = true; $('findRow').hidden = false; $('q').focus(); pushLayer(unfind); }, unfind: popLayer, prev: () => step(-1), next: () => step(1), save, share, present, toPdf: () => cur.xl ? excelToPdf() : slidesToPdf(), toWord: () => fromPdf(makeWord, 'Word'), toExcel: () => fromPdf(makeExcel, 'Excel'), ocr: () => ocrPdf(), bigger: () => setFont(fontSize + 2), smaller: () => setFont(fontSize - 2), cancel() { cancelled = true; $('busyT').textContent = 'Durduruluyor…'; } };
+const DO = { shrink: () => shrinkPdf(), back: popLayer, settings, find() { $('titleRow').hidden = true; $('findRow').hidden = false; $('q').focus(); pushLayer(unfind); }, unfind: popLayer, prev: () => step(-1), next: () => step(1), save, share, present, toPdf: () => cur.xl ? excelToPdf() : slidesToPdf(), toWord: () => fromPdf(makeWord, 'Word'), toExcel: () => fromPdf(makeExcel, 'Excel'), ocr: () => ocrPdf(), bigger: () => setFont(fontSize + 2), smaller: () => setFont(fontSize - 2), cancel() { cancelled = true; $('busyT').textContent = 'Durduruluyor…'; } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) DO[b.dataset.do](); });
 const pick = (id, fn) => $(id).addEventListener('change', e => { const f = Array.from(e.target.files); e.target.value = ''; if (f.length) fn(f); });
 pick('fileInput', f => openBlob(f[0], f[0].name)); pick('photoInput', photosToPdf); pick('ocrInput', f => photosOcr(f)); pick('ocrWordInput', f => photosOcr(f, makeWord, 'Word yap')); pick('ocrExcelInput', f => photosOcr(f, makeExcel, 'Excel yap'));
 pick('toWordInput', async f => { await openBlob(f[0], f[0].name); if (cur && cur.ext === 'pdf') fromPdf(makeWord, 'Word'); });
 pick('toExcelInput', async f => { await openBlob(f[0], f[0].name); if (cur && cur.ext === 'pdf') fromPdf(makeExcel, 'Excel'); });
+pick('shPdfInput', async f => { await openBlob(f[0], f[0].name); if (cur && cur.ext === 'pdf') shrinkPdf(); });
+pick('shImgInput', f => shrinkPhotos(f));
 pick('xlPdfInput', async f => { await openBlob(f[0], f[0].name); if (cur && cur.xl) excelToPdf(); });
 pick('toPdfInput', async f => { await openBlob(f[0], f[0].name); if (cur && cur.ext === 'pptx') slidesToPdf(); });
-document.querySelectorAll('.cv').forEach(c => { const T = { JPG: ['img', 'JPG'], OCR: ['ocr', 'OCR'], PDF: ['pdf', 'PDF'], Word: ['doc', 'W'], Excel: ['xls', 'X'], PPTX: ['ppt', 'PPTX'] }; c.innerHTML = [c.dataset.a, c.dataset.b].map(k => `<i class="c-${T[k][0]}"><svg aria-hidden="true"><use href="#i-sheet"/></svg><b class="l${T[k][1].length}">${T[k][1]}</b></i>`).join(''); });
+document.querySelectorAll('.cv').forEach(c => { const T = { JPG: ['img', 'JPG'], OCR: ['ocr', 'OCR'], PDF: ['pdf', 'PDF'], Word: ['doc', 'W'], Excel: ['xls', 'X'], PPTX: ['ppt', 'PPTX'], pdf: ['pdf', 'PDF'], jpg: ['img', 'JPG'] }; c.innerHTML = [c.dataset.a, c.dataset.b].map(k => `<i class="c-${T[k][0]}${k === 'pdf' || k === 'jpg' ? ' sm' : ''}"><svg aria-hidden="true"><use href="#i-sheet"/></svg><b class="l${T[k][1].length}">${T[k][1]}</b></i>`).join(''); });
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: Pptx.CSS + Xlsx.CSS }));
 const okTheme = store.get('reader_theme', 'theme-light'); setFont(fontSize); setTheme(/^theme-(light|sepia|dark)$/.test(okTheme) ? okTheme : 'theme-light'); drawRecents();
+
+/* ============================================================
+   KÜÇÜLTME: PDF ve fotoğraf dosya boyutu
+   ============================================================ */
+const LEVELS = [['Az', 2200, .78], ['Orta', 1600, .62], ['Çok', 1100, .45]]; // ad, uzun kenar (piksel), JPEG kalitesi
+const jpeg = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Resim yazılamadı')), 'image/jpeg', q));
+
+/* ---------- PDF: yalnızca içindeki resimler küçülür, yazılar ve aranabilirlik bozulmaz ---------- */
+function bareJpeg(b) { // yön (EXIF) ve renk profili (ICC) bilgisini at: PDF bunları dikkate almaz, tarayıcı alır
+  const out = [b.subarray(0, 2)]; let i = 2;
+  while (i + 4 < b.length && b[i] === 0xff) { const m = b[i + 1]; if (m === 0xda) break; const n = 2 + (b[i + 2] << 8 | b[i + 3]); if (m !== 0xe1 && m !== 0xe2) out.push(b.subarray(i, i + n)); i += n; }
+  out.push(b.subarray(i)); return new Blob(out, { type: 'image/jpeg' });
+}
+function unpredict(d, w, n, h) { // Flate resimlerdeki PNG satır süzgeçlerini çöz
+  const L = w * n, o = new Uint8Array(L * h);
+  for (let y = 0; y < h; y++) { const t = d[y * (L + 1)]; for (let x = 0; x < L; x++) { const v = d[y * (L + 1) + 1 + x], a = x >= n ? o[y * L + x - n] : 0, u = y ? o[(y - 1) * L + x] : 0, c = y && x >= n ? o[(y - 1) * L + x - n] : 0; let p = 0; if (t === 1) p = a; else if (t === 2) p = u; else if (t === 3) p = (a + u) >> 1; else if (t === 4) { const q = a + u - c, A = Math.abs(q - a), B = Math.abs(q - u), C = Math.abs(q - c); p = A <= B && A <= C ? a : B <= C ? u : c; } o[y * L + x] = v + p; } }
+  return o;
+}
+async function shrinkPdf() {
+  const d = cur, i = await ask('PDF ne kadar küçülsün?', `Şu an ${size(d.blob.size)}. Yazılar aynı kalır, yalnızca içindeki resimler küçülür.`, ['Orta: WhatsApp ve e-posta için', 'Az: baskı için', 'Çok: en küçük dosya, resimler biraz bulanıklaşır']); if (i == null) return;
+  const [, max, q] = LEVELS[[1, 0, 2][i]];
+  await task(async () => {
+    busy('PDF inceleniyor…', 5); await lib('pdflib'); const { PDFDocument, PDFName, PDFRawStream, PDFDict, PDFArray, PDFNumber, decodePDFRawStream } = PDFLib, N = PDFName.of; let doc;
+    try { doc = await PDFDocument.load(await d.blob.arrayBuffer(), { updateMetadata: false }); } catch (e) { throw fail(/encrypt/i.test(e.message) ? 'Parolalı PDF küçültülemiyor.' : 'Bu PDF küçültülemedi. Dosya bozuk olabilir.'); }
+    const cx = doc.context, get = (o, k) => o.lookup(N(k)), val = (o, k) => { const v = get(o, k); return v instanceof PDFNumber ? v.asNumber() : 0; }, imgs = [], masks = new Set();
+    for (const [ref, o] of cx.enumerateIndirectObjects()) if (o instanceof PDFRawStream && String(get(o.dict, 'Subtype')) === '/Image') { imgs.push([ref, o]); const m = o.dict.get(N('SMask')); if (m) masks.add(String(m)); }
+    let done = 0;
+    for (let k = 0; k < imgs.length; k++) {
+      busy(`Resim ${k + 1} / ${imgs.length} küçültülüyor…`, 8 + k / imgs.length * 78); await sleep(0); const [ref, o] = imgs[k], D = o.dict, w = val(D, 'Width'), h = val(D, 'Height'); let c = null, bm = null;
+      try {
+        if (masks.has(String(ref)) || w * h < 40000 || w * h > 6e7 || o.contents.length < 15000 || String(get(D, 'ImageMask')) === 'true' || get(D, 'Mask') || get(D, 'Decode')) continue;
+        const sm = get(D, 'SMask'); if (sm && sm.dict && sm.dict.get(N('Matte'))) continue;
+        let cs = get(D, 'ColorSpace'), n = { '/DeviceRGB': 3, '/DeviceGray': 1 }[String(cs)]; if (!n && cs instanceof PDFArray) { const t = String(cs.lookup(0)); n = t === '/ICCBased' ? val(cs.lookup(1).dict, 'N') : t === '/CalRGB' ? 3 : t === '/CalGray' ? 1 : 0; } if (n !== 1 && n !== 3) continue;
+        let F = get(D, 'Filter'); if (F instanceof PDFArray) { if (F.size() !== 1) continue; F = F.lookup(0); } F = String(F);
+        if (F === '/DCTDecode') bm = await createImageBitmap(bareJpeg(o.contents));
+        else if (F === '/FlateDecode') {
+          if (val(D, 'BitsPerComponent') !== 8) continue; let P = get(D, 'DecodeParms'); if (P instanceof PDFArray) P = P.lookup(0); const pr = P instanceof PDFDict ? val(P, 'Predictor') || 1 : 1; if (pr > 1 && (pr < 10 || (val(P, 'Colors') || 1) !== n || val(P, 'Columns') !== w)) continue;
+          const plain = D.clone(cx); plain.delete(N('DecodeParms')); let r = decodePDFRawStream(PDFRawStream.of(plain, o.contents)).decode(); if (r.length < (w * n + (pr > 1 ? 1 : 0)) * h) continue; if (pr > 1) r = unpredict(r, w, n, h);
+          const im = new ImageData(w, h), z = im.data; for (let a = 0, b = 0; b < z.length; b += 4, a += n) { z[b] = r[a]; z[b + 1] = r[n === 3 ? a + 1 : a]; z[b + 2] = r[n === 3 ? a + 2 : a]; z[b + 3] = 255; } bm = await createImageBitmap(im);
+        } else continue;
+        const s = Math.min(1, max / Math.max(bm.width, bm.height)); c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width * s)); c.height = Math.max(1, Math.round(bm.height * s)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bm, 0, 0, c.width, c.height);
+        const b = await jpeg(c, q); if (b.size > o.contents.length * .9) continue; const E = D.clone(cx); ['DecodeParms', 'Length', 'Interpolate'].forEach(x => E.delete(N(x))); E.set(N('Filter'), N('DCTDecode')); E.set(N('Width'), PDFNumber.of(c.width)); E.set(N('Height'), PDFNumber.of(c.height)); E.set(N('BitsPerComponent'), PDFNumber.of(8)); if (n === 1) E.set(N('ColorSpace'), N('DeviceRGB'));
+        cx.assign(ref, PDFRawStream.of(E, new Uint8Array(await b.arrayBuffer()))); done++;
+      } catch (e) { if (e === STOP) throw e; console.warn('Resim atlandı', e); } finally { if (bm) bm.close(); if (c) c.width = 0; }
+    }
+    busy('Yeni PDF yazılıyor…', 90); const out = new Blob([await doc.save({ useObjectStreams: true })], { type: MIME.pdf });
+    if (out.size > d.blob.size * .97) throw fail(imgs.length ? 'Bu PDF zaten küçük. Daha fazla küçültülemedi.' : 'Bu PDF\'te küçültülecek resim yok, dosya zaten yalnızca yazıdan oluşuyor.');
+    await openNow(out, d.base.replace(/ \(küçük\)$/, '') + ' (küçük).pdf', `${size(d.blob.size)} → ${size(out.size)}`);
+  });
+}
+
+/* ---------- Fotoğraf ---------- */
+async function shrinkPhoto(f, o) {
+  let max = o.max, q = o.q, b; const lim = o.limit ? o.limit * 1000 : 0; if (lim && f.size <= lim) return f;
+  const c = await photo(f, lim ? 2600 : max); let k = c;
+  if (!lim) b = await jpeg(c, q);
+  else for (let s = 1; s > .08; s *= .75) { if (s < 1) { k = document.createElement('canvas'); k.width = Math.max(1, Math.round(c.width * s)); k.height = Math.max(1, Math.round(c.height * s)); const g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, k.width, k.height); } for (q of [.82, .68, .54, .42]) { b = await jpeg(k, q); if (b.size <= lim) break; } if (b.size <= lim) break; }
+  const w = k.width, h = k.height; c.width = k.width = 0; if (!lim && b.size >= f.size) return f; // zaten küçükse aslını koru
+  return Object.assign(new File([b], f.name.replace(/\.[^.]+$/, '') + ' (küçük).jpg', { type: 'image/jpeg' }), { px: `${w} × ${h}` });
+}
+function shrinkPhotos(files) {
+  const A = LEVELS.map(l => ({ t: l[0], max: l[1], q: l[2] })), B = [1000, 500, 200].map(n => ({ t: n === 1000 ? '1 MB altı' : n + ' KB altı', limit: n })), opts = [...A, ...B], old = files.reduce((a, f) => a + f.size, 0); let run = 0, out = null, url = null;
+  const btn = (o, i) => `<button type="button" data-o="${i}" aria-pressed="false">${o.t}</button>`;
+  return panel(`<h3>${files.length > 1 ? files.length + ' resmi' : 'Resmi'} küçült</h3><div class="shp"><img alt="Küçültülmüş resmin önizlemesi"></div><p class="shr" aria-live="polite"></p>
+    <span class="lab">Ne kadar küçülsün?</span><div class="seg">${A.map(btn).join('')}</div><span class="lab">Ya da her resim için sınır koy</span><div class="seg">${B.map((o, i) => btn(o, i + 3)).join('')}</div>
+    <div class="two"><button class="big" type="button" data-k="save">Kaydet</button><button class="big" type="button" data-k="share">Paylaş</button></div>`, (p, done) => {
+    const info = p.querySelector('.shr'), acts = p.querySelectorAll('[data-k]'), set = v => acts.forEach(b => b.disabled = v);
+    const go = async i => {
+      const me = ++run, R = []; out = null; set(true); p.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.o === i));
+      try { for (const f of files) { info.textContent = `Küçültülüyor… ${R.length + 1} / ${files.length}`; R.push(await shrinkPhoto(f, opts[i])); if (me !== run || p.hidden) return; } } catch (e) { if (me === run) { info.textContent = e.friendly || 'Bu resim küçültülemedi.'; } return; }
+      out = R; const n = R.reduce((a, f) => a + f.size, 0), im = p.querySelector('img'); if (url) URL.revokeObjectURL(url); im.src = url = URL.createObjectURL(R[0]); info.innerHTML = n < old ? `<b>${size(old)} → ${size(n)}</b>${R.length === 1 && R[0].px ? `, ${R[0].px} piksel` : ''}` : `<b>${size(old)}</b>, zaten bu sınırın altında`; set(false);
+    };
+    p.querySelectorAll('[data-o]').forEach(b => b.onclick = () => go(+b.dataset.o));
+    acts.forEach(b => b.onclick = async () => { if (!out) return; set(true); try { if (await giveFiles(out, b.dataset.k)) done(true); } finally { set(false); } }); go(1);
+  }).finally(() => { run++; if (url) URL.revokeObjectURL(url); });
+}
+async function giveFiles(L, how) { // birden çok dosyayı kaydet ya da paylaş
+  try {
+    if (APP) { for (let i = 0; i < L.length; i++) await toApp(L[i], L[i].name, L[i].type, how === 'save' ? 'kaydet' : i < L.length - 1 ? 'paylas-ekle' : 'paylas'); }
+    else if (how === 'share') { if (!navigator.canShare || !navigator.canShare({ files: L })) { toast('Bu tarayıcı doğrudan paylaşamıyor. Kaydet\'i kullan.'); return false; } await navigator.share({ files: L }); }
+    else for (const f of L) { downloadBlob(f, f.name); await sleep(350); }
+  } catch (e) { if (e.name !== 'AbortError') toast2((how === 'save' ? 'Kaydedilemedi: ' : 'Paylaşılamadı: ') + e.message); return false; }
+  if (how === 'save') setTimeout(() => toast(`${L.length > 1 ? L.length + ' resim' : L[0].name} İndirilenler klasörüne ${APP ? 'kaydedildi' : 'gönderildi'}.`), 450); return true;
+}
 
 if (APP) miroGelen(); // uygulama bir dosyayla açıldıysa hemen göster
 

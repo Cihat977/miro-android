@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private final List<Uri> bekleyen = new ArrayList<>();
     private final Map<String, Uri> gelen = new ConcurrentHashMap<>();
     private final Map<String, String[]> yazilan = new ConcurrentHashMap<>();
+    private final List<Uri> topluPaylasim = new ArrayList<>();
     private int sayac;
 
     @Override
@@ -302,10 +303,21 @@ public class MainActivity extends Activity {
             if (y == null) return "Dosya bulunamadı";
             File f = new File(y[0]);
             try {
+                if ("paylas-ekle".equals(nasil)) { // ardından gelecek dosyayla birlikte paylaşılacak
+                    topluPaylasim.add(Paylasim.adres(f));
+                    return "";
+                }
                 if ("paylas".equals(nasil)) {
                     Uri u = Paylasim.adres(f);
-                    Intent i = new Intent(Intent.ACTION_SEND).setType(y[1]).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    i.setClipData(ClipData.newRawUri(f.getName(), u));
+                    ArrayList<Uri> hepsi = new ArrayList<>(topluPaylasim);
+                    topluPaylasim.clear();
+                    hepsi.add(u);
+                    Intent i = new Intent(hepsi.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND).setType(y[1]).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (hepsi.size() > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, hepsi);
+                    else i.putExtra(Intent.EXTRA_STREAM, u);
+                    ClipData c = ClipData.newRawUri(f.getName(), hepsi.get(0));
+                    for (int k = 1; k < hepsi.size(); k++) c.addItem(new ClipData.Item(hepsi.get(k)));
+                    i.setClipData(c);
                     Intent s = Intent.createChooser(i, "Paylaş");
                     runOnUiThread(() -> startActivity(s));
                     return "";
